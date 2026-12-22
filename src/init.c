@@ -2,7 +2,7 @@
 #include <R_ext/Rdynload.h>
 
 /* .C calls */
-extern void expectedValues(void *, void *, void *, void *, void *, void *, void *, void *);
+extern void expectedValues(double *mu, double *k, int *ymax, int *n, double *Es2, double *Es2y, double *Es1s2, double *Es3);
 
 static const R_CMethodDef CEntries[] = {
     {"expectedValues", (DL_FUNC) &expectedValues, 8},
