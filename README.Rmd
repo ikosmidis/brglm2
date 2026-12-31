@@ -296,7 +296,6 @@ legend(-5.4, 9, legend = expression(1, 1/hat(mu)), lty = c(2, 1), col = "grey",
        title = "Slope")
 abline(0, 1, col = "grey", lty = 2)
 abline(0, 1/summ_full_m$se_parameters[1], col = "grey")
-
 ```
 
 
