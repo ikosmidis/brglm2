@@ -13,7 +13,6 @@ knitr::opts_chunk$set(
 )
 ```
 
-
 # brglm2 <img src="man/figures/hex_brglm2.svg" width="320" align="right">
 
 <!-- badges: start -->
@@ -113,6 +112,7 @@ actually infinite, as can be quickly verified using the
 library("detectseparation")
 update(modML, method = detect_separation)
 ```
+
 
 The reported, apparently finite estimate `r
 round(coef(summary(modML))["NV", "Estimate"], 3)` for `NV` is merely
@@ -218,16 +218,16 @@ maximized likelihood is zero for both models.
 vars <- grep("fou|kar", names(MultipleFeatures), value = TRUE)
 train_id <- which(MultipleFeatures$training)
 MultipleFeatures[train_id, vars] <- scale(MultipleFeatures[train_id, vars], scale = FALSE)
-## Set up module formulas
+## Set up model formulas
 full_fm <- formula(paste("I(digit == 7) ~", paste(vars, collapse = " + ")))
 nest_vars <- grep("fou", vars, value = TRUE)
 nest_fm <- formula(paste("I(digit == 7) ~", paste(nest_vars, collapse = " + ")))
-## Fit the models using maximum likelihood
+## Detect separation 
 full_sep <- glm(full_fm, data = MultipleFeatures, family = binomial(), subset = training,
-                method = detect_separation)
+                method = detect_separation, classify = FALSE)
 nest_sep <- update(full_sep, nest_fm)
-full_sep$outcome
-nest_sep$outcome
+full_sep
+nest_sep
 ```
 
 As a result, the likelihood ratio statistic comparing the two models
@@ -235,8 +235,9 @@ will be trivially zero, regardless of any evidence against the hypothesis that
 the model with only `fou` features is an as good description of `7` as
 the model with both `fou` and `kar` features.
 ```{r, echo = TRUE, eval = TRUE}
-anova(update(nest_sep, method = glm.fit),
-      update(full_sep, method = glm.fit))
+full_ml <- glm(full_fm, data = MultipleFeatures, family = binomial(), subset = training)
+nest_ml <- update(full_ml, nest_fm)
+anova(full_ml, nest_ml)
 ```
 
 Let's fit the models using maximum Diaconis-Ylvisaker prior penalized

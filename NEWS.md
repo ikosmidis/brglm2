@@ -1,3 +1,19 @@
+# brglm2 1.1.1.900
+
+## Bug fixes
+
+* Fixed a bug where `vcov()`, `summary()`, `confint()`, and
+  `ordinal_superiority()` failed for `brmultinom()` and `bracl()` fits
+  with aliased parameters. As for `glm()` fits, `vcov()` returns `NA`
+  for those parameters, unless `complete = FALSE`.
+
+## Improvements, updates and additions
+
+* Removed `detect_separation()` and `check_infinite_estimates()`, which
+  were defunct since version 0.8.0. Both are available in the
+  [**detectseparation**](https://cran.r-project.org/package=detectseparation)
+  R package.
+
 # brglm2 1.1.1
 
 ## Bug fixes

@@ -108,3 +108,16 @@ os_np_tf_data <- ordinal_superiority(fit_bracl_tf, ~ gender, data = pred_data_tf
 os_p_tf_data <- ordinal_superiority(fit_bracl_p_tf, ~ gender, data = pred_data_tf)
 expect_equal(os_np_tf_data, os_np_tf, tolerance = tol, check.attributes = FALSE)
 expect_equal(os_p_tf_data, os_p_tf, tolerance = tol, check.attributes = FALSE)
+
+## aliased parameters are ignored
+stemcell$religion_num <- as.numeric(stemcell$religion)
+stemcell$twice <- 2 * stemcell$religion_num
+measures <- c("gamma", "se", "2.5 %", "97.5 %")
+for (parallel in c(FALSE, TRUE)) {
+    fit <- bracl(research ~ religion_num + gender, weights = frequency,
+                 data = stemcell, type = "AS_mean", parallel = parallel)
+    fit_aliased <- update(fit, . ~ religion_num + twice + gender)
+    expect_equal(ordinal_superiority(fit_aliased, ~ gender, bc = TRUE)[, measures],
+                 ordinal_superiority(fit, ~ gender, bc = TRUE)[, measures],
+                 tolerance = 1e-06)
+}

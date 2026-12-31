@@ -157,6 +157,25 @@ expect_identical(nam_simu[(nam_simu %in% nam_mf)],
 
 
 
+## vcov, summary and confint work with aliased parameters
+fit <- update(enzbrmultinom_ml, Group ~ AST + GLDH)
+fit_aliased <- update(fit, Group ~ AST + I(2 * AST) + GLDH)
+cc <- coef(fit_aliased)
+aliased <- is.na(c(t(cc)))
+param_names <- paste(rep(rownames(cc), each = ncol(cc)), colnames(cc), sep = ":")
+vc <- vcov(fit_aliased)
+expect_true(any(aliased))
+expect_identical(dimnames(vc), list(param_names, param_names))
+expect_true(all(is.na(vc[aliased, ])) & all(is.na(vc[, aliased])))
+expect_equal(vc[!aliased, !aliased], vcov(fit), tolerance = 1e-06)
+expect_equal(vcov(fit_aliased, complete = FALSE), vcov(fit), tolerance = 1e-06)
+expect_identical(vcov(fit, complete = FALSE), vcov(fit))
+ses <- summary(fit_aliased)$standard.errors
+expect_equal(ses[, colnames(coef(fit))], summary(fit)$standard.errors, tolerance = 1e-06)
+expect_true(all(is.na(ses[, "I(2 * AST)"])))
+expect_equal(confint(fit_aliased)[colnames(coef(fit)), , ], confint(fit), tolerance = 1e-06)
+expect_stdout(print(summary(fit_aliased, correlation = TRUE, Wald.ratios = TRUE)))
+
 ## Aligator data
 ## data("alligators", package = "brglm2")
 ## all_ml <- brmultinom(foodchoice ~ size + lake , weights = freq,

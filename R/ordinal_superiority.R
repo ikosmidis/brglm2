@@ -124,17 +124,21 @@ ordinal_superiority.bracl <- function(object, formula, data,
     same_cols <- colSums(abs(X0 - X1)) == 0
     Xnoz <- X0[, same_cols, drop = FALSE]
     nx <- nrow(X0)
-    gammas <- .ordsup(coef(object),
+    coefs <- coef(object)
+    coef_vcov <- vcov(object)
+    ## Ignore unidentifiable parameters
+    coefs[is.na(coefs)] <- 0
+    coef_vcov[is.na(coef_vcov)] <- 0
+    gammas <- .ordsup(coefs,
                       X0 = X0, X1 = X1, ncat = object$ncat,
                       ref = object$ref, lev = object$lev, measure = "gamma",
                       po = object$parallel)
-    coef_vcov <- vcov(object)
     ## mean bias reduction of gammas
     bias_gammas <- numeric(length(gammas))
     if (bc) {
         for (j in seq.int(nx)) {
             hess <- numDeriv::hessian(function(theta, ...) .ordsup(theta, ...)[j],
-                                      x = coef(object),
+                                      x = coefs,
                                       X0 = X0, X1 = X1, ncat = object$ncat,
                                       ref = object$ref, lev = object$lev, measure = "gamma",
                                       po = object$parallel)
@@ -144,7 +148,7 @@ ordinal_superiority.bracl <- function(object, formula, data,
     gammas <- gammas - bias_gammas
     ## mean_gammas <- mean(gammas)
     ## compute standard error for gamma
-    grads <- numDeriv::jacobian(.ordsup, x = coef(object),
+    grads <- numDeriv::jacobian(.ordsup, x = coefs,
                                 X0 = X0, X1 = X1, ncat = object$ncat,
                                 ref = object$ref, lev = object$lev, measure = "gamma",
                                 po = object$parallel)

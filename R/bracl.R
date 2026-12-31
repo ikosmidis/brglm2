@@ -235,11 +235,11 @@ coef.bracl <- function(object, ...) {
 
 #' @method vcov bracl
 #' @export
-vcov.bracl <- function(object, ...) {
-    vc <- vcov.brglmFit(object, ...)
-    coefNames <- names(coefficients(object))
+vcov.bracl <- function(object, ..., complete = TRUE) {
+    vc <- vcov.brmultinom(object, ...)
+    coefs <- coefficients(object)
+    coefNames <- names(coefs)
     ofInterest <- object$ofInterest
-    vc <- vc[ofInterest, ofInterest]
     levs <- object$lev[-object$ref]
     intercept_names <- paste0(levs, ":", "(Intercept)")
     ddiff <- function(mat) {
@@ -271,6 +271,10 @@ vcov.bracl <- function(object, ...) {
         }
         ## re-order
         vc <- vc[coefNames, coefNames]
+    }
+    if (!complete) {
+        estimable <- coefNames[!is.na(coefs)]
+        vc <- vc[estimable, estimable]
     }
     vc
 }

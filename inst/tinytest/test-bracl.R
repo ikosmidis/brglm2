@@ -148,3 +148,27 @@ expect_identical(nam_simu[!(nam_simu %in% nam_mf)],
                  as.character(fit_bracl$call$weights))
 expect_identical(nam_simu[(nam_simu %in% nam_mf)],
                  nam_mf[(nam_mf %in% nam_simu)])
+
+## vcov, summary and confint work with aliased parameters
+stemcell$religion_num <- as.numeric(stemcell$religion)
+stemcell$twice <- 2 * stemcell$religion_num
+for (parallel in c(FALSE, TRUE)) {
+    fit <- bracl(research ~ religion_num + gender, weights = frequency,
+                 data = stemcell, type = "ML", parallel = parallel)
+    fit_aliased <- update(fit, . ~ religion_num + twice + gender)
+    cc <- coef(fit_aliased)
+    aliased <- is.na(cc)
+    estimable <- names(cc)[!aliased]
+    vc <- vcov(fit_aliased)
+    expect_true(any(aliased))
+    expect_identical(estimable, names(coef(fit)))
+    expect_identical(dimnames(vc), list(names(cc), names(cc)))
+    expect_true(all(is.na(vc[aliased, ])) & all(is.na(vc[, aliased])))
+    expect_equal(vc[estimable, estimable], vcov(fit), tolerance = 1e-06)
+    expect_equal(vcov(fit_aliased, complete = FALSE), vcov(fit), tolerance = 1e-06)
+    expect_identical(vcov(fit, complete = FALSE), vcov(fit))
+    expect_equal(coef(summary(fit_aliased))[estimable, ], coef(summary(fit)), tolerance = 1e-06)
+    expect_true(all(is.na(coef(summary(fit_aliased))[aliased, ])))
+    expect_equal(confint(fit_aliased)[estimable, ], confint(fit), tolerance = 1e-06)
+    expect_stdout(print(summary(fit_aliased, correlation = TRUE)))
+}

@@ -367,8 +367,7 @@ summary.brmultinom <- function(object, correlation = FALSE, digits = options()$d
         if (correlation)
             object$correlation <- NULL
     } else {
-        vc <- vcov.brglmFit(object)
-        vc <- vc[object$ofInterest, object$ofInterest]
+        vc <- vcov.brmultinom(object)
         se <- sqrt(diag(vc))
         ses <- matrix(se, nrow = ncat - 1, byrow = TRUE, dimnames = dimnames(coefficients))
         object$coefficients <- coefficients
@@ -387,10 +386,11 @@ summary.brmultinom <- function(object, correlation = FALSE, digits = options()$d
 
 #' @method vcov brmultinom
 #' @export
-vcov.brmultinom <- function(object, ...) {
-    vc <- vcov.brglmFit(object, ...)
-    vc <- vc[object$ofInterest, object$ofInterest]
-    vc
+vcov.brmultinom <- function(object, ..., complete = TRUE) {
+    aliased <- is.na(object$coefficients[object$ofInterest])
+    estimable <- names(aliased)[!aliased]
+    vc <- vcov.brglmFit(object, ..., complete = FALSE)
+    .vcov.aliased(aliased, vc[estimable, estimable], complete)
 }
 
 
