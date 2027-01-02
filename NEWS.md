@@ -7,6 +7,16 @@
   with aliased parameters. As for `glm()` fits, `vcov()` returns `NA`
   for those parameters, unless `complete = FALSE`.
 
+* Fixed a bug in `vcov.bracl()` that returned incorrect covariances
+  between intercepts and slope for proportional odds models with a
+  single covariate.
+
+* Fixed a bug where `summary()` and `confint()` failed for
+  `brmultinom()` fits with a single parameter.
+
+* `predict()` and `simulate()` now ignore aliased parameters in
+  `brmultinom()` fits, instead of returning `NA` or failing.
+
 ## Improvements, updates and additions
 
 * Removed `detect_separation()` and `check_infinite_estimates()`, which

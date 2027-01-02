@@ -23,3 +23,9 @@ tolerance <- 1e-06
 ## coefficients from the binomial fit match those from the multinomial model with the poisson trick
 expect_equal(coef(model1), coef(model2)[1,], tol = tolerance)
 
+## vcov, summary and confint work for models with a single parameter
+model1 <- update(model1, . ~ 1)
+model2 <- update(model2, . ~ 1)
+expect_equal(vcov(model1), vcov(model2), tolerance = tolerance, check.attributes = FALSE)
+expect_equal(coef(summary(model1))[, "Std. Error"], c(summary(model2)$standard.errors), tolerance = tolerance)
+expect_equal(c(confint(model1)), c(confint(model2)), tolerance = tolerance)

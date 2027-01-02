@@ -390,7 +390,7 @@ vcov.brmultinom <- function(object, ..., complete = TRUE) {
     aliased <- is.na(object$coefficients[object$ofInterest])
     estimable <- names(aliased)[!aliased]
     vc <- vcov.brglmFit(object, ..., complete = FALSE)
-    .vcov.aliased(aliased, vc[estimable, estimable], complete)
+    .vcov.aliased(aliased, vc[estimable, estimable, drop = FALSE], complete)
 }
 
 
@@ -485,6 +485,8 @@ predict.brmultinom <- function(object, newdata, type = c("class", "probs"), ...)
     rn <- attr(X, "rn_data")
     keep <- attr(X, "rn_kept")
     coefs <- coef(object)
+    ## Ignore unidentifiable parameters
+    coefs[is.na(coefs)] <- 0
     fits <- matrix(0, nrow = nrow(X), ncol = object$ncat, dimnames = list(rn[keep], object$lev))
     fits1 <- apply(coefs, 1, function(b) X %*% b)
     fits[, rownames(coefs)] <- fits1

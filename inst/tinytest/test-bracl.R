@@ -149,6 +149,17 @@ expect_identical(nam_simu[!(nam_simu %in% nam_mf)],
 expect_identical(nam_simu[(nam_simu %in% nam_mf)],
                  nam_mf[(nam_mf %in% nam_simu)])
 
+## vcov is correct with proportional odds and a single covariate
+fit_vgam_p1 <- suppressWarnings(vglm(cbind(ff[1, ], ff[2, ], ff[3, ], ff[4, ]) ~ re, family = acat(reverse = TRUE, parallel = TRUE)))
+fit_bracl_p1 <- bracl(research ~ as.numeric(religion), weights = frequency, data = stemcell, type = "ML", parallel = TRUE)
+expect_equal(vcov(fit_vgam_p1), vcov(fit_bracl_p1), tolerance = 1e-04, check.attributes = FALSE)
+
+## vcov is the same with and without proportional odds if there are no covariates
+fit_bracl_0 <- bracl(research ~ 1, weights = frequency, data = stemcell, type = "ML")
+fit_bracl_p0 <- update(fit_bracl_0, parallel = TRUE)
+expect_silent(vc0 <- vcov(fit_bracl_p0))
+expect_equal(vc0, vcov(fit_bracl_0), tolerance = 1e-06)
+
 ## vcov, summary and confint work with aliased parameters
 stemcell$religion_num <- as.numeric(stemcell$religion)
 stemcell$twice <- 2 * stemcell$religion_num

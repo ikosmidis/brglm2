@@ -176,6 +176,12 @@ expect_true(all(is.na(ses[, "I(2 * AST)"])))
 expect_equal(confint(fit_aliased)[colnames(coef(fit)), , ], confint(fit), tolerance = 1e-06)
 expect_stdout(print(summary(fit_aliased, correlation = TRUE, Wald.ratios = TRUE)))
 
+## predict and simulate ignore aliased parameters
+expect_equal(predict(fit_aliased, type = "probs"), predict(fit, type = "probs"), tolerance = 1e-06)
+expect_equal(predict(fit_aliased, newdata = enzymes[1:5, ], type = "probs"),
+             predict(fit, newdata = enzymes[1:5, ], type = "probs"), tolerance = 1e-06)
+expect_false(anyNA(simulate(fit_aliased)$counts))
+
 ## Aligator data
 ## data("alligators", package = "brglm2")
 ## all_ml <- brmultinom(foodchoice ~ size + lake , weights = freq,

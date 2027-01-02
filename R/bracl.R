@@ -251,10 +251,9 @@ vcov.bracl <- function(object, ..., complete = TRUE) {
         beta_names <- beta_names[!(beta_names %in% intercept_names)]
         vbeta <- vc[beta_names, beta_names]
         vint <- ddiff(vc[intercept_names, intercept_names])
-        vintslo <- -diff(rbind(vc[intercept_names, beta_names], 0))
-        if (nrow(vintslo) == 1) {
-            vintslo <- drop(vintslo)
-        }
+        vintslo <- vc[intercept_names, beta_names, drop = FALSE]
+        last <- nrow(vintslo)
+        vintslo[-last, ] <- vintslo[-last, ] - vintslo[-1, ]
         par_names <- c(intercept_names, beta_names)
         vc[par_names, par_names] <- rbind(cbind(vint, vintslo),
                                           cbind(t(vintslo), vbeta))
