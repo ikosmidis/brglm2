@@ -100,7 +100,7 @@
 #' @name brglm2
 #' @import stats
 #' @import enrichwith
-#' @import Matrix
+#' @rawNamespace import(Matrix, except = c(cov2cor, toeplitz, update))
 #' @import MASS
 #' @import nleqslv
 #' @importFrom statmod gauss.quad
